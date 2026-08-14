@@ -1,0 +1,85 @@
+# FabricSONiC containerlab topology
+# Run on a machine with Docker + KVM (containerlab requires nested virt for sonic-vs):
+#   containerlab deploy -t fabric.clab.yml
+#
+# Image: SONiC-VS build (https://github.com/sonic-net/sonic-buildimage — vs target)
+# Pull/build the sonic-vs docker image per upstream instructions before deploying.
+
+name: fabricsonic
+
+topology:
+  kinds:
+    sonic-vs:
+      image: docker-sonic-vs:latest
+    linux:
+      image: alpine:3.20
+
+  nodes:
+    spine01:
+      kind: sonic-vs
+      mgmt-ipv4: 172.100.100.11
+    spine02:
+      kind: sonic-vs
+      mgmt-ipv4: 172.100.100.12
+
+    leaf01:
+      kind: sonic-vs
+      mgmt-ipv4: 172.100.100.21
+    leaf02:
+      kind: sonic-vs
+      mgmt-ipv4: 172.100.100.22
+    leaf03:
+      kind: sonic-vs
+      mgmt-ipv4: 172.100.100.23
+
+    gpu1:
+      kind: linux
+      exec:
+        - ip addr add 10.10.1.10/24 dev eth1
+    gpu2:
+      kind: linux
+      exec:
+        - ip addr add 10.10.1.11/24 dev eth1
+    gpu3:
+      kind: linux
+      exec:
+        - ip addr add 10.10.2.10/24 dev eth1
+    gpu4:
+      kind: linux
+      exec:
+        - ip addr add 10.10.2.11/24 dev eth1
+    gpu5:
+      kind: linux
+      exec:
+        - ip addr add 10.10.3.10/24 dev eth1
+
+    storage1:
+      kind: linux
+      exec:
+        - ip addr add 10.10.1.20/24 dev eth1
+    storage2:
+      kind: linux
+      exec:
+        - ip addr add 10.10.2.20/24 dev eth1
+
+    mgmt1:
+      kind: linux
+
+  links:
+    # Spine <-> Leaf full mesh (ECMP fabric)
+    - endpoints: ["spine01:eth1", "leaf01:eth1"]
+    - endpoints: ["spine01:eth2", "leaf02:eth1"]
+    - endpoints: ["spine01:eth3", "leaf03:eth1"]
+    - endpoints: ["spine02:eth1", "leaf01:eth2"]
+    - endpoints: ["spine02:eth2", "leaf02:eth2"]
+    - endpoints: ["spine02:eth3", "leaf03:eth2"]
+
+    # Leaf <-> hosts
+    - endpoints: ["leaf01:eth3", "gpu1:eth1"]
+    - endpoints: ["leaf01:eth4", "gpu2:eth1"]
+    - endpoints: ["leaf01:eth5", "storage1:eth1"]
+    - endpoints: ["leaf02:eth3", "gpu3:eth1"]
+    - endpoints: ["leaf02:eth4", "gpu4:eth1"]
+    - endpoints: ["leaf02:eth5", "storage2:eth1"]
+    - endpoints: ["leaf03:eth3", "gpu5:eth1"]
+    - endpoints: ["leaf03:eth4", "mgmt1:eth1"]

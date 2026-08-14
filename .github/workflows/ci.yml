@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install --break-system-packages pytest pyyaml click
+          pip install --break-system-packages -e automation/
+      - name: Lint (flake8, non-blocking on style-only issues)
+        run: |
+          pip install --break-system-packages flake8
+          flake8 automation/fabricctl ai-agent/agent ai-agent/reasoning --max-line-length=110 --extend-ignore=E203,W503
+      - name: Run fabricctl validator tests
+        run: python3 -m pytest tests/test_validators.py -v
+      - name: Run AI agent reasoning tests
+        run: cd ai-agent && python3 -m pytest tests/ -v
+      - name: Validate shipped topology
+        run: |
+          PYTHONPATH=automation python3 -m fabricctl.cli validate --topology topology/configs/fabric-topology.yaml
+
+  sai-harness-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build SAI harness against upstream headers
+        run: |
+          cd sai
+          g++ -std=c++17 -Wall -I include -I include/upstream -o sai_harness src/sai_harness.cpp
+      - name: Run SAI harness
+        run: cd sai && ./sai_harness
+
+  yaml-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate YAML syntax
+        run: |
+          pip install --break-system-packages yamllint
+          yamllint -d relaxed topology/ .github/workflows/

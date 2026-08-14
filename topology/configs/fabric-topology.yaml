@@ -1,0 +1,43 @@
+# Machine-readable fabric topology consumed by fabricctl.
+# This is the source of truth for validation, BGP config generation, and the AI agent's
+# "what SHOULD be true" baseline.
+
+fabric_name: fabricsonic-dev
+
+nodes:
+  spine01:
+    role: spine
+    asn: 65100
+    loopback: 10.0.0.1/32
+  spine02:
+    role: spine
+    asn: 65101
+    loopback: 10.0.0.2/32
+  leaf01:
+    role: leaf
+    asn: 65201
+    loopback: 10.0.0.11/32
+    vtep: 10.0.0.11
+  leaf02:
+    role: leaf
+    asn: 65202
+    loopback: 10.0.0.12/32
+    vtep: 10.0.0.12
+  leaf03:
+    role: leaf
+    asn: 65203
+    loopback: 10.0.0.13/32
+    vtep: 10.0.0.13
+
+links:
+  - { a: spine01, a_if: eth1, b: leaf01, b_if: eth1, subnet: 10.1.1.0/31 }
+  - { a: spine01, a_if: eth2, b: leaf02, b_if: eth1, subnet: 10.1.1.2/31 }
+  - { a: spine01, a_if: eth3, b: leaf03, b_if: eth1, subnet: 10.1.1.4/31 }
+  - { a: spine02, a_if: eth1, b: leaf01, b_if: eth2, subnet: 10.1.1.6/31 }
+  - { a: spine02, a_if: eth2, b: leaf02, b_if: eth2, subnet: 10.1.1.8/31 }
+  - { a: spine02, a_if: eth3, b: leaf03, b_if: eth2, subnet: 10.1.1.10/31 }
+
+vxlan_segments:
+  - { vni: 10010, name: gpu-segment-1, leafs: [leaf01, leaf02] }
+  - { vni: 10020, name: gpu-segment-2, leafs: [leaf02, leaf03] }
+  - { vni: 10030, name: storage-segment, leafs: [leaf01, leaf02] }
