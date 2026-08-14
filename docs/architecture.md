@@ -1,6 +1,7 @@
 # Architecture
 
 ## Topology
+![FabricSONiC leaf-spine topology](../topology/diagrams/fabric-topology.svg)
 
 ```
                      SPINE-01        SPINE-02
@@ -20,7 +21,7 @@
 Leaf-spine gives predictable, non-blocking east-west bandwidth via ECMP — the traffic pattern AI/HPC workloads actually generate (GPU-to-GPU all-reduce, not client-server north-south). A 3-tier or single-core design was considered and rejected: it reintroduces a bottleneck exactly where AI collective communication needs the most bandwidth.
 
 ## SONiC / SAI Pipeline
-
+![SONiC/SAI configuration pipeline](../topology/diagrams/sonic-sai-pipeline.svg)
 ```
 Application / Network Configuration
         ↓
