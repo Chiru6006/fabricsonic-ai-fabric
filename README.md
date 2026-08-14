@@ -19,6 +19,7 @@ This project draws a hard, explicit line between three categories, called out th
 No physical NVIDIA Spectrum ASIC hardware is used or claimed. No fabricated logs, benchmark numbers, or production deployment claims appear anywhere in this repo.
 
 ## Architecture
+![FabricSONiC leaf-spine topology](topology/diagrams/fabric-topology.svg)
 
 See [`docs/architecture.md`](docs/architecture.md), [`docs/sonic-architecture.md`](docs/sonic-architecture.md), and [`docs/sai-architecture.md`](docs/sai-architecture.md).
 
